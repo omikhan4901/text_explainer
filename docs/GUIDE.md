@@ -332,10 +332,10 @@ is the date it ships (`2026-12-03`, or `2026-12-03b` for a second one that day);
 text, and a test checks the order and the format. The setting `whats_new_seen` holds the
 newest id the person has read. When the main window shows an entry newer than that (at most
 three), it opens "What's new" over the page; closing it saves the newest id, so it shows
-once (`src/main/whats-new.ts`, `WhatsNew.tsx`). The main window opens after every update
-(the app starts without `--autostart`), so the news is in front right after the restart; a
-version that arrives while the app sits in the tray shows it the next time the window
-opens. Finishing first run marks everything read: a new install has nothing to catch up
+once (`src/main/whats-new.ts`, `WhatsNew.tsx`). Unseen news also brings the main window up
+(`open_main`): the updater restarts the app with the arguments it started with, so an app
+started at login (`--autostart`) would otherwise come back hidden and the news would wait.
+Finishing first run marks everything read: a new install has nothing to catch up
 on. The About page opens the full list again. In the mock, `index.html?state=ready&whatsnew=1`
 shows it as after an update.
 

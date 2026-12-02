@@ -1,5 +1,5 @@
 import { BookBookmark, Cpu, Globe, House, Info, Keyboard, TextAa, X, type Icon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../components/ui/Button";
 import { Kbd } from "../components/ui/Kbd";
 import { strings } from "../i18n";
@@ -44,12 +44,18 @@ export function App() {
 function Shell() {
   const { settings, update } = useData();
   const [page, setPage] = useState<PageId>(() => (new URLSearchParams(location.search).get("page") as PageId) || "home");
-  if (!settings.first_run_done) return <FirstRun onSeeModels={() => setPage("model")} />;
   // News the person hasn't seen (they updated to a version with an entry): shown once.
-  const news = unseen(ENTRIES, settings.whats_new_seen);
+  const news = settings.first_run_done ? unseen(ENTRIES, settings.whats_new_seen) : [];
+  const hasNews = news.length > 0;
+  useEffect(() => {
+    // The updater restarts the app with the arguments it started with, so one started at
+    // login comes back with this window hidden: bring it up so the news is seen.
+    if (hasNews) void api.openMain();
+  }, [hasNews]);
+  if (!settings.first_run_done) return <FirstRun onSeeModels={() => setPage("model")} />;
   return (
     <div className="flex min-h-dvh bg-bg">
-      <WhatsNew entries={news} open={news.length > 0} onClose={() => void update({ whats_new_seen: NEWEST })} />
+      <WhatsNew entries={news} open={hasNews} onClose={() => void update({ whats_new_seen: NEWEST })} />
       <aside className="sticky top-0 flex h-dvh w-52 shrink-0 flex-col px-3 pt-4 pb-3">
         <div className="mb-5 flex items-center gap-2.5 px-2">
           <Mark />

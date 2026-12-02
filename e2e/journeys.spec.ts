@@ -447,6 +447,8 @@ test("what's new shows once after an update, and again from About", async ({ pag
   await expect(news).toBeVisible();
   await expect(news.getByText(/tells you what changed/)).toBeVisible();
   await expect(news.getByRole("button", { name: "Got it" })).toBeFocused();
+  // An app started at login restarts after an update with its window hidden: news brings it up.
+  expect((await mockCalls(page)).filter((c) => c.command === "open_main").length).toBeGreaterThan(0);
   await page.keyboard.press("Escape");
   await expect(news).toHaveCount(0);
   // Read: moving around the app doesn't bring it back.
@@ -464,4 +466,5 @@ test("what's new stays closed when there is nothing new", async ({ page }) => {
   await page.goto("/index.html?state=ready");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect((await mockCalls(page)).filter((c) => c.command === "open_main")).toHaveLength(0);
 });
