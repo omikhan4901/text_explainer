@@ -91,7 +91,7 @@ $manifest = $manifest.Replace("{{IDENTITY_NAME}}", (& $esc $IdentityName))
 $manifest = $manifest.Replace("{{PUBLISHER_DISPLAY_NAME}}", (& $esc $PublisherDisplayName))
 $manifest = $manifest.Replace("{{PUBLISHER}}", (& $esc $Publisher))
 $manifest = $manifest.Replace("{{VERSION}}", $packageVersion)
-if ($manifest -match '\{\{') { throw "A manifest placeholder wasn't filled" }
+if ($manifest -match '\{\{[A-Z_]+\}\}') { throw "Manifest placeholder $($Matches[0]) wasn't filled" }
 [IO.File]::WriteAllText((Join-Path $staging "AppxManifest.xml"), $manifest, (New-Object System.Text.UTF8Encoding $false))
 
 $priConfig = Join-Path $out "priconfig.xml"
