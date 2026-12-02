@@ -1,6 +1,7 @@
 # Microsoft Store plan
 
-Written 3 December 2026, at the owner's request. Status: planned, nothing built.
+Written 3 December 2026, at the owner's request. Status: step 1 (the spike) done and green;
+step 0 is with the owner; step 2 is next.
 
 ## Why
 
@@ -23,7 +24,7 @@ second package format, built next to the NSIS installer, not instead of it.
   Microsoft's `winapp` CLI is the other choice, but its Tauri guide only covers local
   builds and packs only the `.exe`. `makeappx` has fewer moving parts. The spike (step 1)
   confirms the Windows SDK and `makeappx` are on GitHub's `windows-latest` runners; if they
-  aren't, use `winapp`.
+  aren't, use `winapp`. (They are: SDK 10.0.26100 on `windows-latest`, found by the spike.)
 - **Same app, one switch.** One code base. The app checks at runtime whether it runs from a
   package (`GetCurrentPackageFullName`) and changes only what has to change (below). No
   separate feature build.
@@ -40,7 +41,7 @@ second package format, built next to the NSIS installer, not instead of it.
 | Signing | Unsigned, SmartScreen warns | Signed by the Store | None |
 | Updates | Own updater, `latest.json` | The Store | None: build without the update key. Check the About page hides "Check for updates" when updates are off. |
 | Models | `models\` next to the app, else the data folder | The install folder is read-only, so `models_dir` already falls back to the data folder | Test only |
-| Settings, word book, logs | `%LOCALAPPDATA%\dev.omikhan.textexplainer` | Windows redirects these writes into the package's own folder (`%LOCALAPPDATA%\Packages\<package>\LocalCache\...`). Not checked yet. | Test; fix paths if Windows doesn't redirect |
+| Settings, word book, logs | `%LOCALAPPDATA%\dev.omikhan.textexplainer` | Windows redirects these writes into the package's own folder: the spike's log landed in `%LOCALAPPDATA%\Packages\<family>\LocalCache\Local\dev.omikhan.textexplainer\logs`. So a Store install starts fresh (no settings, models or word book from a GitHub install) and its data goes when it is uninstalled. | None for the app; FAQ line |
 | Start with Windows | `tauri-plugin-autostart` writes a Run key | A packaged app's Run key is ignored. It needs a `windows.startupTask` entry in the manifest, turned on and off with the `StartupTask` API. | Code: packaged branch in the autostart setting |
 | Uninstall | Hook asks about the GBs of models | No hooks. Windows deletes the package's data, so models **and the word book** go with it. | Owner's call (below); FAQ line |
 | WebView2 | Installer runs the bootstrapper if needed | An MSIX can't. Windows 11 has it; the app already checks at start and asks. | Test on Windows 10 |
@@ -56,20 +57,26 @@ Test this, and say in the FAQ that only one should be installed.
 
 Each step ends with a check that passes.
 
-0. **Owner: Partner Center (blocks only the real submission).** Sign up as an individual
-   at https://partner.microsoft.com/dashboard/registration, pass the identity check (ID
-   and a selfie, so only the owner can do it), then Apps and games > New product > MSIX or
-   PWA app, and reserve the name "Plainly" (if it's taken: "Plainly Reader" or similar).
+0. **Owner: Partner Center (blocks only the real submission).** Sign up at
+   https://storedeveloper.microsoft.com > Get started for free > Individual developer, with a
+   personal Microsoft account, and pass the identity check (government ID and a selfie on a
+   phone, so only the owner can do it). Then Apps and games > New product > MSIX or PWA app,
+   and reserve the name "Plainly" (if it's taken: "Plainly Reader" or similar).
    In Product identity, copy `Package/Identity/Name`, `Package/Identity/Publisher` and
    `Package/Properties/PublisherDisplayName` into the repo (they're public, not secrets).
    Steps 1 to 3 use placeholders until then.
-1. **Spike: a package that installs.** Manifest template and a staging script
+1. **Done (3 December 2026): a package that installs.** Manifest template and a staging script
    (`scripts/build-msix.ps1`): copy `Plainly.exe` and `resources\` from the Tauri build
    into a staging folder with the same layout the NSIS installer makes, add the logo
    assets, fill in the version, run `makepri` and `makeappx pack`. Check: on a Windows
    runner, sign the package with a throwaway self-signed certificate, install it with
    `Add-AppxPackage`, start it, and see the "Plainly started" log line with the engine
    and dictionary found (the log is in the package's data folder now).
+   Result: workflow "Store package (MSIX)", run 46988415107. A 35.5 MB package (version
+   0.1.2.0) installed into `C:\Program Files\WindowsApps`, started through its package
+   identity, and logged `engine_found=true dictionary=true hotkey_registered=true`, with the
+   updater off. The files are `src-tauri/windows/msix/AppxManifest.xml`,
+   `scripts/build-msix.ps1`, `scripts/smoke-msix.ps1` and `.github/workflows/store.yml`.
 2. **Packaged mode in the app.** `is_packaged()` in `src-tauri`. Start with Windows uses
    the StartupTask API when packaged (Run key otherwise). Confirm where settings, models
    and logs land and fix any path that doesn't work. About page: "Updates come from the
@@ -108,12 +115,15 @@ Each step ends with a check that passes.
 
 - Current Store policy text on self-updating desktop apps (we turn the updater off in the
   Store build, so this matters only if that changes).
-- Exactly where an MSIX redirects `%LOCALAPPDATA%` writes for this app, and whether the
-  startup task is removed on uninstall. Step 1 and 2 find out.
-- That `makeappx` and `makepri` are on `windows-latest` (step 1).
+- Where `settings.json` (`%APPDATA%`, roaming) lands in the package (the spike's first run
+  hadn't written it yet), that a model download works there, and whether the startup task
+  is removed on uninstall. Step 2 finds out.
+- Whether identity verification supports Bangladesh (Microsoft says "nearly 200 markets"
+  without a list).
 
 ## Sources
 
+- Sign-up for individuals: https://learn.microsoft.com/windows/apps/publish/partner-center/open-a-developer-account
 - Free registration for individual developers, Windows Developer blog, 10 September 2025:
   https://blogs.windows.com/windowsdeveloper/2025/09/10/free-developer-registration-for-individual-developers-on-microsoft-store/
 - Code signing options (the Store signs MSIX; MSI and EXE must be signed by the publisher):

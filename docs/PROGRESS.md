@@ -156,8 +156,9 @@ Decisions that belong to the owner (not built until decided):
 - Code signing: unsigned installers get a SmartScreen warning, which hurts sales. A
   certificate costs money every year. Planned way out (3 December 2026): the Microsoft
   Store is free to join and signs MSIX packages itself (`docs/STORE_PLAN.md`). Next:
-  the owner signs up in Partner Center and reserves the name; the MSIX spike (step 1)
-  doesn't need to wait for that.
+  the owner signs up in Partner Center and reserves the name. Step 1 is done: the manual
+  "Store package (MSIX)" workflow builds a 35.5 MB package that installs and starts with its
+  engine and dictionary (3 December 2026). Next is step 2, packaged mode in the app.
 - A product website (GitHub Pages is free) and where the download lives.
 
 ## Numbers (for the marketing kit; measured, not estimated)
