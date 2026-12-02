@@ -3,7 +3,9 @@
 //! declared in the manifest (`src-tauri/windows/msix/AppxManifest.xml`).
 
 use windows::ApplicationModel::Activation::ActivationKind;
-use windows::ApplicationModel::{AppInstance, StartupTask, StartupTaskState};
+use windows::ApplicationModel::{
+    AppInstance, Package, PackageSignatureKind, StartupTask, StartupTaskState,
+};
 use windows::Services::Store::StoreContext;
 use windows::Win32::Foundation::APPMODEL_ERROR_NO_PACKAGE;
 use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
@@ -70,6 +72,15 @@ pub fn set_startup_task(enabled: bool) -> Result<bool, Error> {
 /// the app sends nothing itself. Only a Store trial is ever limited: a package that isn't
 /// from the Store, or one that was bought, is `Full`.
 pub fn store_license() -> Result<License, Error> {
+    // A package Windows didn't get from the Store (a test copy, one installed by hand) has
+    // no Store licence, and Windows reports it as an ended trial: found by the Store smoke
+    // test on 3 December 2026. Only a Store-signed package has a licence to check.
+    let signature = Package::Current()
+        .and_then(|p| p.SignatureKind())
+        .map_err(os_err)?;
+    if signature != PackageSignatureKind::Store {
+        return Ok(License::Full);
+    }
     let license = StoreContext::GetDefault()
         .and_then(|store| store.GetAppLicenseAsync())
         .and_then(|op| op.join())
