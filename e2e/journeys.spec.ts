@@ -440,3 +440,28 @@ test("reading: the chosen font is the one the preview uses, and it is loaded", a
       .toBe(true);
   }
 });
+
+test("what's new shows once after an update, and again from About", async ({ page }) => {
+  await page.goto("/index.html?state=ready&whatsnew=1");
+  const news = page.getByRole("dialog", { name: "What's new" });
+  await expect(news).toBeVisible();
+  await expect(news.getByText(/tells you what changed/)).toBeVisible();
+  await expect(news.getByRole("button", { name: "Got it" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(news).toHaveCount(0);
+  // Read: moving around the app doesn't bring it back.
+  await page.getByRole("button", { name: "Words" }).click();
+  await page.getByRole("button", { name: "Home" }).click();
+  await expect(news).toHaveCount(0);
+  await page.getByRole("button", { name: "About" }).click();
+  await page.getByRole("button", { name: "What's new" }).click();
+  await expect(news).toBeVisible();
+  await news.getByRole("button", { name: "Got it" }).click();
+  await expect(news).toHaveCount(0);
+});
+
+test("what's new stays closed when there is nothing new", async ({ page }) => {
+  await page.goto("/index.html?state=ready");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

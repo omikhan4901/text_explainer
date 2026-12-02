@@ -7,6 +7,8 @@ import { api } from "../lib/ipc";
 import { DataProvider, useData } from "./data";
 import { FirstRun } from "./FirstRun";
 import { UpdateProgress } from "./UpdateProgress";
+import { WhatsNew } from "./WhatsNew";
+import { NEWEST, ENTRIES, unseen } from "./whats-new";
 import { AboutPage } from "./pages/About";
 import { HomePage } from "./pages/Home";
 import { ModelPage } from "./pages/Model";
@@ -40,11 +42,14 @@ export function App() {
 }
 
 function Shell() {
-  const { settings } = useData();
+  const { settings, update } = useData();
   const [page, setPage] = useState<PageId>(() => (new URLSearchParams(location.search).get("page") as PageId) || "home");
   if (!settings.first_run_done) return <FirstRun onSeeModels={() => setPage("model")} />;
+  // News the person hasn't seen (they updated to a version with an entry): shown once.
+  const news = unseen(ENTRIES, settings.whats_new_seen);
   return (
     <div className="flex min-h-dvh bg-bg">
+      <WhatsNew entries={news} open={news.length > 0} onClose={() => void update({ whats_new_seen: NEWEST })} />
       <aside className="sticky top-0 flex h-dvh w-52 shrink-0 flex-col px-3 pt-4 pb-3">
         <div className="mb-5 flex items-center gap-2.5 px-2">
           <Mark />

@@ -278,6 +278,25 @@ export const en = {
     failed: "The update didn't install. Your version still works; it will be offered again later.",
     close: "Close",
   },
+  whatsNew: {
+    title: "What's new",
+    open: "What's new",
+    close: "Got it",
+    date: (id: string) => new Date(`${id.slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+    // Newest first. Add an entry when a change people will notice ships: its id is the date
+    // it ships ("2026-12-03", or "2026-12-03b" for a second one that day). It shows once, in
+    // the main window, to people who had the app before. Only list what is built.
+    entries: [
+      {
+        id: "2026-12-03",
+        items: [
+          "After an update, Plainly now tells you what changed. You can read it again on the About page.",
+          "Models are kept next to the app, on the drive you installed it to.",
+          "Plainly looks for updates every hour and shows the download while it installs.",
+        ],
+      },
+    ],
+  },
   firstRun: {
     welcome: "Make anything readable",
     welcomeBody:

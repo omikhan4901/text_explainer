@@ -142,6 +142,10 @@ by security, database and AI engineers before it reaches `main`:
 - [x] Models go next to the app (the drive it was installed to, not always C:), and
       uninstalling says how many GB of models stay and offers to delete them (owner).
       The installer hooks are compile-checked with makensis (scripts/ci/check-installer-hooks.sh).
+- [x] What's new (3 December 2026, owner): after an update to a version with news, the
+      main window shows what changed, once; About opens it again. News is written by hand
+      in `src/i18n/en.ts` (`docs/GUIDE.md`, "What's new"). Checked in the browser mock
+      (journeys, accessibility, light and dark); not yet seen after a real update.
 - [ ] Not verified on Windows yet: the Look up box's focus and placement, app rules on
       real apps, the Windows voice, export through the save dialog
 

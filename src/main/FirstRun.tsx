@@ -12,6 +12,7 @@ import { Mark } from "./App";
 import { useData, useDownloadOf } from "./data";
 import { FoundModels, useFoundModels } from "./FoundModels";
 import { ModelRow } from "./ModelRow";
+import { NEWEST } from "./whats-new";
 
 const t = strings.firstRun;
 const STEPS = 3;
@@ -25,7 +26,8 @@ export function FirstRun({ onSeeModels }: { onSeeModels: () => void }) {
   const hasModel = settings.model.kind !== "none";
   const { found } = useFoundModels();
 
-  const finish = () => void update({ first_run_done: true });
+  // A new install has no news to catch up on.
+  const finish = () => void update({ first_run_done: true, whats_new_seen: NEWEST });
   const chooseFile = async () => {
     if (!inApp) return;
     const path = await open({ multiple: false, directory: false, filters: [{ name: "GGUF model", extensions: ["gguf"] }] });

@@ -65,6 +65,8 @@ The plan is `docs/IMPLEMENTATION_PLAN.md` (sources, translation and Definer pari
   own, opens new windows in the person's browser, and is closed with the card.
 - Desktop software only: never a browser extension.
 - Every UI string goes through `src/i18n` (English now; Bangla later).
+- A change people will notice gets a line in What's new (`whatsNew.entries` in
+  `src/i18n/en.ts`, id = the date it ships), so people who update see it once.
 
 ## Working with the owner
 

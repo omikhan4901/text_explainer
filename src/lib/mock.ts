@@ -46,6 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   keep_history: true,
   check_updates: true,
   history_days: 30,
+  whats_new_seen: "",
 };
 
 function source(id: string, name: string, url: string, enabled: boolean, words: boolean, passages: boolean): WebSource {
@@ -148,6 +149,8 @@ if (langParam) settings = { ...settings, translate_to: langParam };
 if (typeof location !== "undefined" && new URLSearchParams(location.search).get("state") === "ready") {
   installed.add("gemma-4-e2b");
   settings = { ...settings, first_run_done: true, model: { kind: "catalog", id: "gemma-4-e2b" } };
+  // What's new already read, unless `&whatsnew=1` (as after an update to a version with news).
+  if (new URLSearchParams(location.search).get("whatsnew") !== "1") settings = { ...settings, whats_new_seen: "9999-12-31" };
 }
 const handlers = new Map<string, Set<Handler>>();
 // `?update=downloading` (or `failed`) shows an update in progress in the main window.

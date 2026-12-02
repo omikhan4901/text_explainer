@@ -73,3 +73,9 @@ for (const update of ["downloading", "failed"]) {
     await expectAccessible(page);
   });
 }
+
+test("what's new is accessible", async ({ page }) => {
+  await page.goto("/index.html?state=ready&whatsnew=1");
+  await expect(page.getByRole("dialog", { name: "What's new" })).toBeVisible();
+  await expectAccessible(page);
+});

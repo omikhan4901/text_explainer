@@ -85,6 +85,8 @@ export interface Settings {
   keep_history: boolean;
   history_days: number;
   check_updates: boolean;
+  /** The newest What's new entry seen (an ISO date id); empty before the first. */
+  whats_new_seen: string;
 }
 
 export type Tier = "fastest" | "fast" | "balanced" | "best";

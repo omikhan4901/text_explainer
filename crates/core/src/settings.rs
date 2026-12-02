@@ -63,6 +63,9 @@ pub struct Settings {
     pub history_days: u32,
     /// Look for a new version on GitHub every few hours and offer to install it.
     pub check_updates: bool,
+    /// The newest "What's new" entry the person has seen (its id, an ISO date). Empty until
+    /// the first one: newer entries are shown once in the main window.
+    pub whats_new_seen: String,
 }
 
 impl Default for Settings {
@@ -96,6 +99,7 @@ impl Default for Settings {
             keep_history: true,
             history_days: 30,
             check_updates: true,
+            whats_new_seen: String::new(),
         }
     }
 }
@@ -252,6 +256,16 @@ impl Settings {
         }
         self.excluded_apps = rules::sanitize(std::mem::take(&mut self.excluded_apps));
         self.history_days = self.history_days.clamp(1, 365);
+        // An entry id is a date like "2026-12-03" (a letter after it for a second one that
+        // day); anything else would compare oddly, so it's dropped and the newest shows again.
+        let seen = self.whats_new_seen.trim();
+        self.whats_new_seen = if seen.len() <= 16
+            && seen.chars().all(|c| c.is_ascii_digit() || c.is_ascii_lowercase() || c == '-')
+        {
+            seen.to_string()
+        } else {
+            String::new()
+        };
         self
     }
 
@@ -529,6 +543,26 @@ mod tests {
         }
         .sanitized();
         assert_eq!(long.history_days, 365);
+    }
+
+    #[test]
+    fn whats_new_seen_defaults_empty_and_keeps_only_entry_ids() {
+        assert_eq!(Settings::default().whats_new_seen, "");
+        let keep = |id: &str| {
+            Settings {
+                whats_new_seen: id.into(),
+                ..Default::default()
+            }
+            .sanitized()
+            .whats_new_seen
+        };
+        assert_eq!(keep("2026-12-03"), "2026-12-03");
+        assert_eq!(keep(" 2026-12-03b "), "2026-12-03b");
+        assert_eq!(keep("<script>"), "");
+        assert_eq!(keep("2026-12-03-and-a-lot-more"), "");
+        // Files from before this setting load with it empty.
+        let old: Settings = serde_json::from_str(r#"{"check_updates":false}"#).unwrap();
+        assert_eq!(old.whats_new_seen, "");
     }
 
     #[test]

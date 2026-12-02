@@ -324,6 +324,21 @@ Setting up the key, once (it stays on the owner's PC and in GitHub's secrets):
 Losing the private key means installed apps can't take updates any more (they need one
 manual install of a build with a new key). Never commit it.
 
+### What's new
+
+Every push is a new version, but most change nothing people would notice, so news is
+written by hand: `strings.whatsNew.entries` in `src/i18n/en.ts`, newest first. An entry's id
+is the date it ships (`2026-12-03`, or `2026-12-03b` for a second one that day); ids sort as
+text, and a test checks the order and the format. The setting `whats_new_seen` holds the
+newest id the person has read. When the main window shows an entry newer than that (at most
+three), it opens "What's new" over the page; closing it saves the newest id, so it shows
+once (`src/main/whats-new.ts`, `WhatsNew.tsx`). The main window opens after every update
+(the app starts without `--autostart`), so the news is in front right after the restart; a
+version that arrives while the app sits in the tray shows it the next time the window
+opens. Finishing first run marks everything read: a new install has nothing to catch up
+on. The About page opens the full list again. In the mock, `index.html?state=ready&whatsnew=1`
+shows it as after an update.
+
 ## Developing without Windows
 
 `npx vite` serves the interface in a browser against a mock (`src/lib/mock.ts`):

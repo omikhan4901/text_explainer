@@ -1,4 +1,4 @@
-import { ArrowsClockwise, Code, FolderOpen } from "@phosphor-icons/react";
+import { ArrowsClockwise, Code, FolderOpen, Sparkle } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { Group, Section } from "../../components/ui/Section";
@@ -7,11 +7,14 @@ import { strings } from "../../i18n";
 import { api } from "../../lib/ipc";
 import { Mark, PageTitle } from "../App";
 import { useData } from "../data";
+import { WhatsNew } from "../WhatsNew";
+import { ENTRIES } from "../whats-new";
 
 const t = strings.about;
 
 export function AboutPage() {
   const { info, settings, update } = useData();
+  const [news, setNews] = useState(false);
   return (
     <>
       <PageTitle>{t.title}</PageTitle>
@@ -26,7 +29,13 @@ export function AboutPage() {
         <Group>
           <Switch label={t.autoUpdate} hint={t.autoUpdateHint} checked={settings.check_updates} onChange={(check_updates) => void update({ check_updates })} />
           <CheckNow enabled={info.updates} />
+          <div className="px-4 py-3">
+            <Button size="sm" variant="ghost" className="-ml-2.5" onClick={() => setNews(true)}>
+              <Sparkle size={14} /> {strings.whatsNew.open}
+            </Button>
+          </div>
         </Group>
+        <WhatsNew entries={ENTRIES} open={news} onClose={() => setNews(false)} />
       </Section>
       <Section title={t.privacyTitle}>
         <p className="max-w-[60ch] leading-relaxed text-muted">{t.privacy}</p>
