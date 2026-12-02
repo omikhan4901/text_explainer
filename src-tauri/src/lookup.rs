@@ -16,8 +16,12 @@ const HEIGHT: f64 = 96.0;
 const MARGIN: f64 = 12.0;
 
 /// Shows the box, empty and focused, in the upper third of the monitor with the mouse.
-/// False when the window is missing.
+/// False when the window is missing. After a Store trial has ended it opens the main
+/// window instead (the tray's "Look up…" too).
 pub fn show(app: &AppHandle) -> bool {
+    if crate::store::blocked_by_trial(app) {
+        return true;
+    }
     let Some(window) = app.get_webview_window(LABEL) else {
         return false;
     };

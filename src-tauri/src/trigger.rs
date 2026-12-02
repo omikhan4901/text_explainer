@@ -91,6 +91,10 @@ pub fn on_double_copy(app: &AppHandle, text: String) {
 }
 
 pub fn start(app: &AppHandle, text: String, context: Option<String>, bounds: Option<Rect>) {
+    // Every way into the card comes through here (the shortcuts also stop earlier).
+    if crate::store::blocked_by_trial(app) {
+        return;
+    }
     let state = app.state::<AppState>();
     *state.last.lock().expect("last lock") = Some(LastRequest { text, context });
     popup::open(app, bounds);
