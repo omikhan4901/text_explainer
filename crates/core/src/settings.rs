@@ -260,7 +260,9 @@ impl Settings {
         // day); anything else would compare oddly, so it's dropped and the newest shows again.
         let seen = self.whats_new_seen.trim();
         self.whats_new_seen = if seen.len() <= 16
-            && seen.chars().all(|c| c.is_ascii_digit() || c.is_ascii_lowercase() || c == '-')
+            && seen
+                .chars()
+                .all(|c| c.is_ascii_digit() || c.is_ascii_lowercase() || c == '-')
         {
             seen.to_string()
         } else {
