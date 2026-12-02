@@ -96,7 +96,7 @@ if ($manifest -match '\{\{') { throw "A manifest placeholder wasn't filled" }
 
 $priConfig = Join-Path $out "priconfig.xml"
 Invoke-Tool $makepri @("createconfig", "/cf", $priConfig, "/dq", "en-US", "/o")
-Invoke-Tool $makepri @("new", "/pr", $staging, "/cf", $priConfig, "/of", (Join-Path $staging "resources.pri"), "/o")
+Invoke-Tool $makepri @("new", "/pr", $staging, "/cf", $priConfig, "/mn", (Join-Path $staging "AppxManifest.xml"), "/of", (Join-Path $staging "resources.pri"), "/o")
 
 $package = Join-Path $out "Plainly-$Version-x64.msix"
 Invoke-Tool $makeappx @("pack", "/d", $staging, "/p", $package, "/o")

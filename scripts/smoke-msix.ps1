@@ -66,14 +66,33 @@ try {
 
   foreach ($old in Find-AppFile $packageRoot "app.log") { Remove-Item $old -Force }
 
-  Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!Plainly"
-  $deadline = (Get-Date).AddSeconds(15)
-  while ((Get-Date) -lt $deadline -and -not $proc) {
-    $proc = Get-Process Plainly -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $proc) { Start-Sleep -Milliseconds 500 }
+  # Start it the way the Start menu does, through Windows' activation manager (no Explorer
+  # needed), so it runs with its package identity; starting the exe directly wouldn't.
+  Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+[ComImport, Guid("2e941141-7f97-4756-ba1d-9decde894a3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IApplicationActivationManager {
+  int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string appUserModelId, [MarshalAs(UnmanagedType.LPWStr)] string arguments, int options, out uint processId);
+  int ActivateForFile(IntPtr a, IntPtr b, [MarshalAs(UnmanagedType.LPWStr)] string c, out uint d);
+  int ActivateForProtocol(IntPtr a, IntPtr b, out uint c);
+}
+[ComImport, Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")]
+class ApplicationActivationManager { }
+public static class PackagedApp {
+  public static uint Start(string aumid) {
+    var manager = (IApplicationActivationManager)new ApplicationActivationManager();
+    uint pid;
+    Marshal.ThrowExceptionForHR(manager.ActivateApplication(aumid, null, 0, out pid));
+    return pid;
   }
-  if (-not $proc) { throw "Plainly didn't start within 15 s" }
-  Write-Host "Running from $($proc.Path)"
+}
+"@
+  $aumid = "$($pkg.PackageFamilyName)!Plainly"
+  $processId = [PackagedApp]::Start($aumid)
+  $proc = Get-Process -Id $processId -ErrorAction SilentlyContinue
+  if (-not $proc) { throw "Activating $aumid returned process $processId, which isn't running" }
+  Write-Host "Running from $($proc.Path) (process $processId)"
 
   $deadline = (Get-Date).AddSeconds(60)
   $line = $null
