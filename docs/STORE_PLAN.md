@@ -77,11 +77,18 @@ Each step ends with a check that passes.
    identity, and logged `engine_found=true dictionary=true hotkey_registered=true`, with the
    updater off. The files are `src-tauri/windows/msix/AppxManifest.xml`,
    `scripts/build-msix.ps1`, `scripts/smoke-msix.ps1` and `.github/workflows/store.yml`.
-2. **Packaged mode in the app.** `is_packaged()` in `src-tauri`. Start with Windows uses
-   the StartupTask API when packaged (Run key otherwise). Confirm where settings, models
-   and logs land and fix any path that doesn't work. About page: "Updates come from the
-   Microsoft Store" when packaged. Check: Rust tests for the parts that can be tested off
-   Windows, plus the step 1 smoke test showing models download to a writable folder.
+2. **Built (3 December 2026), waiting on its Store smoke run: packaged mode in the app.**
+   `src-tauri/src/store.rs` with `te_win::is_packaged`. Start with Windows uses the
+   package's startup task (declared in the manifest, `PlainlyStartup`, off until the person
+   turns it on: the app never turns it on by itself, and the switch shows what Windows has).
+   A sign-in start through the task keeps the window in the tray like `--autostart`. The
+   7-day trial: the app reads its Store licence at start and hourly (Windows answers from
+   its own cache; the app sends nothing); once the trial is over the main window shows "Your
+   free week is over" with the Store page, and the shortcuts open that window instead of the
+   card. About says the Store updates it, with the trial's days left. The Store identity
+   (`OmiKhan.PlainlyReadAnything`) is in `store.yml`. Check: the smoke test requires
+   `packaged=true`, the startup task read (off) and the licence read (Full for a test
+   package); journeys cover the trial screens in the mock (`?store=trial|ended`).
 3. **CI.** A manual workflow, "Store package", builds the MSIX (unsigned, for upload) and
    a test-signed copy that is smoke-tested like the installer (`smoke-windows.ps1` grows an
    MSIX mode). The artifact is the `.msixupload`/`.msix` for Partner Center. It doesn't
@@ -102,9 +109,15 @@ Each step ends with a check that passes.
 
 ## Decisions that belong to the owner
 
-- **Price.** Free in the Store, or paid. If paid: through the Store (Microsoft keeps 15%,
-  handles tax and payment) or through our own licence (we keep 100%, but need a merchant of
-  record such as Paddle). Not checked yet: whether Store payouts reach Bangladesh.
+- **Price: decided (owner, 3 December 2026).** $4.99, buy once, updates included forever,
+  through the Store's own payments (Microsoft keeps 15%; no licence code in the app). The
+  GitHub installer stays free (MIT), so the website and README must say so plainly: free on
+  GitHub, $4.99 on the Store for the signed install and Store updates. Needs the payout and
+  tax profile in Partner Center first. Not checked yet: whether payouts reach Bangladesh.
+  A free trial of 7 days (owner, same day): Windows doesn't stop a packaged desktop app
+  when its trial ends, so the app checks its Store licence (`Windows.Services.Store`) and,
+  once the trial is over, shows "Your trial has ended" with a way to buy, with the shortcut
+  off until it is bought. Partner Center: Pricing and availability > Free trial: 7 days.
 - **Uninstall deletes the word book** in the Store version. Accept it (the word book
   already exports to CSV and Anki; the FAQ says so), or keep the word book somewhere
   Windows doesn't remove (Documents), which is less tidy.

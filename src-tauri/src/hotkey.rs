@@ -128,7 +128,10 @@ pub fn handle(app: &AppHandle, shortcut: &Shortcut, event: ShortcutEvent) {
     };
     if ours(&state.hotkey) {
         trigger::on_hotkey(app);
-    } else if ours(&state.lookup_hotkey) && !state.paused.load(Ordering::SeqCst) {
+    } else if ours(&state.lookup_hotkey)
+        && !state.paused.load(Ordering::SeqCst)
+        && !crate::store::blocked_by_trial(app)
+    {
         // Paused turns every shortcut off; the tray's "Look up…" still works.
         lookup::toggle(app);
     }

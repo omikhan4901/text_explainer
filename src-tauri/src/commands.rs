@@ -4,7 +4,6 @@ use std::sync::atomic::Ordering;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
-use tauri_plugin_autostart::ManagerExt as _;
 use tauri_plugin_opener::OpenerExt as _;
 use te_core::download::{self, Cancel, Download};
 use te_core::language::LANGUAGES;
@@ -33,6 +32,11 @@ pub async fn save_settings(app: AppHandle, settings: Settings) -> CmdResult<Sett
     let settings = settings.sanitized();
     let state = app.state::<AppState>();
     let previous = state.settings();
+    // Before saving: in a Store package Windows can refuse to turn it on, and then the switch
+    // must stay off.
+    if settings.start_with_windows != previous.start_with_windows {
+        crate::store::set_start_with_windows(&app, settings.start_with_windows)?;
+    }
     if settings.hotkey != previous.hotkey {
         hotkey::apply(&app, &settings.hotkey)
             .map_err(|e| format!("That shortcut can't be used: {e}"))?;
@@ -45,14 +49,6 @@ pub async fn save_settings(app: AppHandle, settings: Settings) -> CmdResult<Sett
         .save(&state.paths.settings)
         .map_err(|e| format!("Couldn't save settings: {e}"))?;
     *state.settings.lock().expect("settings lock") = settings.clone();
-    if settings.start_with_windows != previous.start_with_windows {
-        let autostart = app.autolaunch();
-        let _ = if settings.start_with_windows {
-            autostart.enable()
-        } else {
-            autostart.disable()
-        };
-    }
     if state.backend(&settings) != state.backend(&previous) {
         // Load the new model on the next request; free the old one now.
         let engine = state.engine.clone();
@@ -105,6 +101,10 @@ pub struct AppInfo {
     engine_found: bool,
     /// This build can update itself (it carries the update key).
     updates: bool,
+    /// Installed from the Microsoft Store: the Store updates it.
+    packaged: bool,
+    /// The Store licence (`Full` for a GitHub install).
+    license: te_win::License,
     model_loaded: bool,
     downloading: Option<String>,
     paused: bool,
@@ -168,6 +168,8 @@ pub async fn app_info(app: AppHandle, state: State<'_, AppState>) -> CmdResult<A
             .collect(),
         engine_found: state.paths.llama_server.is_file(),
         updates: crate::updater::available(&app),
+        packaged: crate::store::packaged(),
+        license: *state.license.lock().expect("license lock"),
         model_loaded,
         downloading: state
             .download
@@ -420,6 +422,14 @@ pub fn copy_text(text: String) -> CmdResult<()> {
 #[tauri::command]
 pub fn explain_text(app: AppHandle, text: String) {
     trigger::start(&app, text, None, None);
+}
+
+/// Reads the Store licence again ("I've bought it" after the trial ended).
+#[tauri::command]
+pub async fn check_license(app: AppHandle) -> CmdResult<te_win::License> {
+    tauri::async_runtime::spawn_blocking(move || crate::store::check_license(&app))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

@@ -324,6 +324,22 @@ Setting up the key, once (it stays on the owner's PC and in GitHub's secrets):
 Losing the private key means installed apps can't take updates any more (they need one
 manual install of a build with a new key). Never commit it.
 
+### The Microsoft Store version
+
+The same app, packaged as an MSIX by the manual "Store package (MSIX)" workflow
+(`docs/STORE_PLAN.md`). `store.rs` checks once whether it runs from a package
+(`te_win::is_packaged`) and changes only what has to change. There's no update key, so the
+built-in updater is off and the Store updates it; About says so. Start with Windows uses
+the package's startup task, which starts off and is turned on only from the switch;
+Windows may refuse (the person turned it off in Task Manager or Settings, Apps, Startup),
+and then the switch stays off with that message. The 7-day free trial is read from the
+Store licence at start and every hour (`te_win::store_license`; Windows answers from its
+own cache, the app makes no request). A test package or a bought one is `Full`. When the
+trial has ended the main window shows only "Your free week is over" with the Store page and
+"I've bought it" (reads the licence again), and the shortcuts open that window instead of
+the card. Data lives in the package's own folder, so a Store install starts fresh and its
+data goes when it is uninstalled. In the mock, `?store=trial` or `?store=ended`.
+
 ### What's new
 
 Every push is a new version, but most change nothing people would notice, so news is

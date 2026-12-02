@@ -59,12 +59,41 @@ pub struct Memory {
     pub available_bytes: u64,
 }
 
+/// The startup task's id in the Store package's manifest (`windows.startupTask`).
+pub const STARTUP_TASK_ID: &str = "PlainlyStartup";
+
+/// The app's Microsoft Store licence (`store_license`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum License {
+    /// Bought, or not a Store trial (the GitHub install, a test package): nothing to check.
+    Full,
+    /// The free trial, with whole days left (rounded up).
+    Trial { days_left: u32 },
+    /// The trial is over and the app isn't bought.
+    TrialEnded,
+}
+
+impl License {
+    /// Days left from the trial's remaining time; a part of a day counts as a day.
+    pub fn trial(remaining_secs: i64) -> License {
+        const DAY: i64 = 24 * 60 * 60;
+        if remaining_secs <= 0 {
+            return License::TrialEnded;
+        }
+        let days = (remaining_secs + DAY - 1) / DAY;
+        License::Trial {
+            days_left: u32::try_from(days).unwrap_or(u32::MAX),
+        }
+    }
+}
+
 #[cfg(windows)]
 pub use imp::{
     ClickOutsideWatcher, DoubleCopyWatcher, capture_selection, cursor_position,
-    foreground_process_name, hide_window, kill_with_app, memory, prepare_popup_window,
-    process_memory, set_clipboard_text, set_popup_focus, show_window_at, speak, watch_size_move,
-    work_area_at,
+    foreground_process_name, hide_window, is_packaged, kill_with_app, memory, prepare_popup_window,
+    process_memory, set_clipboard_text, set_popup_focus, set_startup_task, show_window_at, speak,
+    started_by_startup_task, startup_task_enabled, store_license, watch_size_move, work_area_at,
 };
 
 #[cfg(not(windows))]
@@ -114,6 +143,22 @@ mod stub {
     }
     pub fn memory() -> Option<Memory> {
         None
+    }
+    /// Only Windows has MSIX packages.
+    pub fn is_packaged() -> bool {
+        false
+    }
+    pub fn started_by_startup_task() -> bool {
+        false
+    }
+    pub fn set_startup_task(_enabled: bool) -> Result<bool, Error> {
+        Err(Error::Unsupported)
+    }
+    pub fn startup_task_enabled() -> Result<bool, Error> {
+        Err(Error::Unsupported)
+    }
+    pub fn store_license() -> Result<License, Error> {
+        Ok(License::Full)
     }
     /// The foreground app's program file name (Windows only).
     pub fn foreground_process_name() -> Option<String> {
@@ -174,6 +219,31 @@ mod tests {
         let bytes = super::process_memory(std::process::id()).expect("own memory");
         // A test binary uses at least a megabyte and far less than a terabyte.
         assert!((1 << 20..1 << 40).contains(&bytes), "{bytes}");
+    }
+
+    #[test]
+    fn startup_task_id_matches_the_store_manifest() {
+        let manifest = std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../src-tauri/windows/msix/AppxManifest.xml"),
+        )
+        .expect("the Store manifest");
+        let declared = format!(r#"TaskId="{}""#, super::STARTUP_TASK_ID);
+        assert!(
+            manifest.contains(&declared),
+            "{declared} not in the manifest"
+        );
+    }
+
+    #[test]
+    fn trial_days_round_up_and_end_at_zero() {
+        use super::License;
+        const DAY: i64 = 24 * 60 * 60;
+        assert_eq!(License::trial(7 * DAY), License::Trial { days_left: 7 });
+        assert_eq!(License::trial(6 * DAY + 1), License::Trial { days_left: 7 });
+        assert_eq!(License::trial(1), License::Trial { days_left: 1 });
+        assert_eq!(License::trial(0), License::TrialEnded);
+        assert_eq!(License::trial(-5), License::TrialEnded);
     }
 
     #[test]

@@ -7,13 +7,16 @@
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap rescap">
+  IgnorableNamespaces="uap uap5 rescap">
 
   <Identity Name="{{IDENTITY_NAME}}" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Plainly</DisplayName>
+    <!-- The name reserved in Partner Center (the Store checks they match). The Start menu
+         shows the shorter name in VisualElements below. -->
+    <DisplayName>Plainly: Read Anything</DisplayName>
     <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -36,6 +39,13 @@
         Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
       </uap:VisualElements>
+      <Extensions>
+        <!-- Start with Windows (a packaged app's Run key is ignored). Off until the person
+             turns it on; the id is te_win::STARTUP_TASK_ID. -->
+        <uap5:Extension Category="windows.startupTask">
+          <uap5:StartupTask TaskId="PlainlyStartup" Enabled="false" DisplayName="Plainly" />
+        </uap5:Extension>
+      </Extensions>
     </Application>
   </Applications>
 

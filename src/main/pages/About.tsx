@@ -27,8 +27,14 @@ export function AboutPage() {
       </div>
       <Section title={t.updates}>
         <Group>
-          <Switch label={t.autoUpdate} hint={t.autoUpdateHint} checked={settings.check_updates} onChange={(check_updates) => void update({ check_updates })} />
-          <CheckNow enabled={info.updates} />
+          {info.packaged ? (
+            <StoreStatus />
+          ) : (
+            <>
+              <Switch label={t.autoUpdate} hint={t.autoUpdateHint} checked={settings.check_updates} onChange={(check_updates) => void update({ check_updates })} />
+              <CheckNow enabled={info.updates} />
+            </>
+          )}
           <div className="px-4 py-3">
             <Button size="sm" variant="ghost" className="-ml-2.5" onClick={() => setNews(true)}>
               <Sparkle size={14} /> {strings.whatsNew.open}
@@ -54,6 +60,25 @@ export function AboutPage() {
         </Group>
       </Section>
     </>
+  );
+}
+
+/** The Store version: the Store updates it, and the free trial's days left. */
+function StoreStatus() {
+  const { info } = useData();
+  const s = strings.store;
+  return (
+    <div className="px-4 py-3">
+      <p className="text-[13px]">{s.updates}</p>
+      {info.license.kind === "trial" && (
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <p className="text-[13px] text-muted">{s.trialLeft(info.license.days_left)}</p>
+          <Button size="sm" onClick={() => void api.openUrl(s.url)}>
+            {s.buy}
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 

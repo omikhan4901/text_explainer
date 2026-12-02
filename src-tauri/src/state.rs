@@ -120,6 +120,8 @@ pub struct AppState {
     /// The person clicked in the card, so it can take focus (`popup::focus_card`).
     pub focused: AtomicBool,
     pub paused: AtomicBool,
+    /// The Store licence (`store.rs`); `Full` for a GitHub install.
+    pub license: Mutex<te_win::License>,
     pub hotkey: Mutex<Option<Shortcut>>,
     pub click_watcher: ClickOutsideWatcher,
     pub download: Mutex<Option<(String, Cancel)>>,

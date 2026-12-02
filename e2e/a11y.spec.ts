@@ -79,3 +79,11 @@ test("what's new is accessible", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "What's new" })).toBeVisible();
   await expectAccessible(page);
 });
+
+for (const store of ["ended", "trial"]) {
+  test(`store version (${store}) is accessible`, async ({ page }) => {
+    await page.goto(`/index.html?state=ready&page=about&store=${store}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expectAccessible(page);
+  });
+}

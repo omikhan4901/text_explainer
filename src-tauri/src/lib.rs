@@ -6,6 +6,7 @@ mod hotkey;
 mod lookup;
 mod popup;
 mod state;
+mod store;
 mod tray;
 mod trigger;
 mod updater;
@@ -16,7 +17,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
-use tauri_plugin_autostart::{MacosLauncher, ManagerExt as _};
+use tauri_plugin_autostart::MacosLauncher;
 use te_core::engine::{Backend, Engine};
 use te_core::settings::Settings;
 use te_win::{ClickOutsideWatcher, DoubleCopyWatcher};
@@ -95,6 +96,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         card_size: Mutex::new(popup::INITIAL_SIZE),
         focused: AtomicBool::new(false),
         paused: AtomicBool::new(false),
+        license: Mutex::new(te_win::License::Full),
         hotkey: Mutex::new(None),
         click_watcher,
         download: Mutex::new(None),
@@ -128,20 +130,24 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         tracing::warn!("double Ctrl+C won't work: {e}");
     }
 
-    // Written on every start, so the entry always points at this program file (it was
-    // text-explainer.exe until 16 October 2026; an entry left pointing there would do nothing).
-    let autostart = handle.autolaunch();
-    if settings.start_with_windows {
-        let _ = autostart.enable();
-    } else if autostart.is_enabled().unwrap_or(false) {
-        let _ = autostart.disable();
-    }
+    // Off the UI thread: in a Store package both ask Windows and wait for its answer. The
+    // licence is read again every hour, so a trial that ends while the app runs is noticed.
+    let store_app = handle.clone();
+    std::thread::spawn(move || {
+        store::apply_start_with_windows(&store_app);
+        if store::packaged() {
+            loop {
+                store::check_license(&store_app);
+                std::thread::sleep(std::time::Duration::from_secs(60 * 60));
+            }
+        }
+    });
 
     tray::create(&handle)?;
     spawn_idle_unloader(handle.clone());
     spawn_shortcut_retry(handle.clone());
 
-    let launched_at_login = std::env::args().any(|a| a == "--autostart");
+    let launched_at_login = store::launched_at_login();
     if !settings.first_run_done || !launched_at_login {
         show_main(&handle);
     }
@@ -153,6 +159,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         engine_found = state.paths.llama_server.is_file(),
         dictionary = state.dictionary.lock().is_ok_and(|d| d.is_some()),
         hotkey_registered = state.hotkey.lock().is_ok_and(|h| h.is_some()),
+        packaged = store::packaged(),
+        models = %state.paths.models.display(),
         "Plainly started"
     );
     updater::init(&handle);
@@ -334,6 +342,7 @@ pub fn run() {
             commands::copy_text,
             commands::explain_text,
             commands::open_main,
+            commands::check_license,
             commands::open_logs,
             commands::open_url,
             commands::validate_hotkey,

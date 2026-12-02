@@ -14,6 +14,10 @@ serde.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = [
+  "ApplicationModel",
+  "ApplicationModel_Activation",
+  "Foundation",
+  "Services_Store",
   "Win32_Foundation",
   "Win32_Graphics_Gdi",
   "Win32_Media_Speech",
@@ -27,6 +31,7 @@ windows = { version = "0.62", features = [
   "Win32_System_ProcessStatus",
   "Win32_System_SystemInformation",
   "Win32_System_Threading",
+  "Win32_Storage_Packaging_Appx",
   "Win32_System_Variant",
   "Win32_UI_Accessibility",
   "Win32_UI_HiDpi",

@@ -146,6 +146,10 @@ by security, database and AI engineers before it reaches `main`:
       main window shows what changed, once; About opens it again. News is written by hand
       in `src/i18n/en.ts` (`docs/GUIDE.md`, "What's new"). Checked in the browser mock
       (journeys, accessibility, light and dark); not yet seen after a real update.
+- [x] Microsoft Store mode (3 December 2026, owner): name "Plainly: Read Anything",
+      $4.99 once with a 7-day trial; startup task, licence check and trial screen
+      (`docs/GUIDE.md`, "The Microsoft Store version"). Not verified in a real Store
+      install yet (the trial can only be seen once the app is live).
 - [ ] Not verified on Windows yet: the Look up box's focus and placement, app rules on
       real apps, the Windows voice, export through the save dialog
 

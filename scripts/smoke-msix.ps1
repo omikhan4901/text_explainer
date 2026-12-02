@@ -108,11 +108,23 @@ public static class PackagedApp {
   if (-not $line) { throw "No 'started' line in any app.log within 60 s" }
   Write-Host "Log is at: $log"
   Write-Host $line.Line
-  foreach ($want in "engine_found=true", "dictionary=true") {
+  foreach ($want in "engine_found=true", "dictionary=true", "packaged=true") {
     if ($line.Line -notmatch [regex]::Escape($want)) { throw "Expected $want" }
   }
   Start-Sleep -Seconds 5
   if ($proc.HasExited) { throw "The app exited after startup with $($proc.ExitCode)" }
+
+  # The package's own Windows features answer inside it: the startup task from the manifest
+  # (off until the person turns it on) and the Store licence (a test package isn't a trial,
+  # so it is Full and nothing is limited).
+  foreach ($want in @(
+      @{ Pattern = "startup task read"; Expect = "on=false" },
+      @{ Pattern = "Store licence read"; Expect = "license=Full" })) {
+    $hit = Select-String -Path $log -Pattern $want.Pattern | Select-Object -First 1
+    if (-not $hit) { throw "No '$($want.Pattern)' line in the log" }
+    Write-Host $hit.Line
+    if ($hit.Line -notmatch [regex]::Escape($want.Expect)) { throw "Expected $($want.Expect) on '$($want.Pattern)'" }
+  }
 
   $settings = @(Find-AppFile $packageRoot "settings.json") + @(
     Get-ChildItem (Join-Path $env:APPDATA "dev.omikhan.textexplainer") -Filter settings.json -ErrorAction SilentlyContinue |

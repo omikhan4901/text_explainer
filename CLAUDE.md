@@ -56,7 +56,8 @@ The plan is `docs/IMPLEMENTATION_PLAN.md` (sources, translation and Definer pari
 - No network requests except downloads the person starts (models), update checks
   (`latest.json` on GitHub every hour, off with "Check for updates" on the About page;
   nothing about the person is sent, and an update installs only after they say yes and its
-  signature checks out) and the card's web tabs (`docs/SOURCES_PLAN.md`): the card opens on the first web search (the owner's
+  signature checks out; the Store version has no updater, and reads its licence from Windows'
+  own cache) and the card's web tabs (`docs/SOURCES_PLAN.md`): the card opens on the first web search (the owner's
   decision, 15 October 2026) and loads only the open tab. AI and dictionary requests stay
   on the machine; "Offline only" (Sources page, and asked at first run) turns every web tab
   off. The model runs only when "Explain with AI" is opened, or at once when the card has

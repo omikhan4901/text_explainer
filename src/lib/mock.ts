@@ -1,7 +1,7 @@
 // A stand-in for the Rust app when the pages run in a plain browser. It keeps settings in
 // memory, simulates downloads, and can play scripted reading-card scenarios
 // (`popup.html?demo=passage`) for development, tests and screenshots.
-import type { AiTask, AppInfo, ExplainEvent, ModelInfo, NewWord, PopupEvent, Settings, TranslateAvailability, WebSource, WebTab } from "./types";
+import type { AiTask, AppInfo, ExplainEvent, ModelInfo, NewWord, License, PopupEvent, Settings, TranslateAvailability, WebSource, WebTab } from "./types";
 import { WordBook } from "./words";
 
 type Handler = (payload: unknown) => void;
@@ -152,6 +152,10 @@ if (typeof location !== "undefined" && new URLSearchParams(location.search).get(
   // What's new already read, unless `&whatsnew=1` (as after an update to a version with news).
   if (new URLSearchParams(location.search).get("whatsnew") !== "1") settings = { ...settings, whats_new_seen: "9999-12-31" };
 }
+// `?store=trial` (or `ended`, `full`) runs as the Microsoft Store package with that licence.
+const storeParam = typeof location !== "undefined" ? new URLSearchParams(location.search).get("store") : null;
+let license: License =
+  storeParam === "trial" ? { kind: "trial", days_left: 5 } : storeParam === "ended" ? { kind: "trial_ended" } : { kind: "full" };
 const handlers = new Map<string, Set<Handler>>();
 // `?update=downloading` (or `failed`) shows an update in progress in the main window.
 const updateParam = typeof location !== "undefined" ? new URLSearchParams(location.search).get("update") : null;
@@ -209,7 +213,9 @@ function info(): AppInfo {
     ],
     translate_languages: TRANSLATE_LANGUAGES,
     engine_found: true,
-    updates: true,
+    updates: !storeParam,
+    packaged: !!storeParam,
+    license,
     model_loaded: false,
     downloading,
     paused: false,
@@ -365,6 +371,10 @@ async function call<T>(command: string, args: Record<string, unknown> = {}): Pro
       return book.save(args.word as NewWord) as T;
     case "remove_word":
       return book.remove(String(args.term)) as T;
+    case "check_license":
+      // `&bought=1`: the purchase has gone through by the time the person checks.
+      if (new URLSearchParams(location.search).get("bought") === "1") license = { kind: "full" };
+      return license as T;
     case "check_updates":
       await new Promise((r) => setTimeout(r, 300));
       return { state: "up_to_date" } as T;

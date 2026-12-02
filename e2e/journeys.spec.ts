@@ -468,3 +468,29 @@ test("what's new stays closed when there is nothing new", async ({ page }) => {
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect((await mockCalls(page)).filter((c) => c.command === "open_main")).toHaveLength(0);
 });
+
+test("store version: after the free week, the app asks to buy it until it's bought", async ({ page }) => {
+  await page.goto("/index.html?state=ready&store=ended");
+  await expect(page.getByRole("heading", { name: "Your free week is over" })).toBeVisible();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await page.getByRole("button", { name: "Buy in the Microsoft Store" }).click();
+  expect((await mockCalls(page)).find((c) => c.command === "open_url")?.args).toEqual({ url: "https://apps.microsoft.com/detail/9N1P3KNVDLTB" });
+  await page.getByRole("button", { name: "I've bought it" }).click();
+  await expect(page.getByRole("status")).toHaveText(/doesn't show a purchase yet/);
+  await expect(page.getByRole("heading", { name: "Your free week is over" })).toBeVisible();
+});
+
+test("store version: a purchase found by the check opens the app", async ({ page }) => {
+  await page.goto("/index.html?state=ready&store=ended&bought=1");
+  await page.getByRole("button", { name: "I've bought it" }).click();
+  await expect(page.getByRole("navigation", { name: /./ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your free week is over" })).toHaveCount(0);
+});
+
+test("store version: About says the Store updates it, with the trial's days left", async ({ page }) => {
+  await page.goto("/index.html?state=ready&page=about&store=trial");
+  await expect(page.getByText("Plainly updates through the Microsoft Store.")).toBeVisible();
+  await expect(page.getByText("Free trial: 5 days left.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Check now" })).toHaveCount(0);
+  await expect(page.getByRole("switch", { name: "Check for updates" })).toHaveCount(0);
+});

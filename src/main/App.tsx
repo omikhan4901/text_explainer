@@ -6,6 +6,7 @@ import { strings } from "../i18n";
 import { api } from "../lib/ipc";
 import { DataProvider, useData } from "./data";
 import { FirstRun } from "./FirstRun";
+import { TrialEnded } from "./TrialEnded";
 import { UpdateProgress } from "./UpdateProgress";
 import { WhatsNew } from "./WhatsNew";
 import { NEWEST, ENTRIES, unseen } from "./whats-new";
@@ -42,7 +43,7 @@ export function App() {
 }
 
 function Shell() {
-  const { settings, update } = useData();
+  const { settings, info, update } = useData();
   const [page, setPage] = useState<PageId>(() => (new URLSearchParams(location.search).get("page") as PageId) || "home");
   // News the person hasn't seen (they updated to a version with an entry): shown once.
   const news = settings.first_run_done ? unseen(ENTRIES, settings.whats_new_seen) : [];
@@ -52,6 +53,7 @@ function Shell() {
     // login comes back with this window hidden: bring it up so the news is seen.
     if (hasNews) void api.openMain();
   }, [hasNews]);
+  if (info.license.kind === "trial_ended") return <TrialEnded />;
   if (!settings.first_run_done) return <FirstRun onSeeModels={() => setPage("model")} />;
   return (
     <div className="flex min-h-dvh bg-bg">

@@ -12,6 +12,14 @@ on:
 permissions:
   contents: read
 
+# The app's identity in the Store: Partner Center > Plainly: Read Anything > Product
+# management > Product identity. Public values, not secrets. The smoke test signs its copy
+# with a throwaway certificate made for the same publisher.
+env:
+  MSIX_IDENTITY_NAME: OmiKhan.PlainlyReadAnything
+  MSIX_PUBLISHER: CN=ECCE92BD-A74E-4295-8D4E-A5F9D6EC63DA
+  MSIX_PUBLISHER_DISPLAY_NAME: Omi Khan
+
 jobs:
   msix:
     runs-on: windows-latest
@@ -39,11 +47,11 @@ jobs:
       - run: npx tauri build --ci --no-bundle --config "${{ runner.temp }}/build.conf.json"
       - name: Build the MSIX
         shell: pwsh
-        run: ./scripts/build-msix.ps1 -Version $env:VERSION
+        run: ./scripts/build-msix.ps1 -Version $env:VERSION -IdentityName $env:MSIX_IDENTITY_NAME -Publisher $env:MSIX_PUBLISHER -PublisherDisplayName $env:MSIX_PUBLISHER_DISPLAY_NAME
       - name: Smoke test (test-sign, install, start)
         shell: pwsh
         timeout-minutes: 5
-        run: ./scripts/smoke-msix.ps1 -Package (Get-ChildItem target/msix/*.msix | Select-Object -First 1).FullName
+        run: ./scripts/smoke-msix.ps1 -Package (Get-ChildItem target/msix/*.msix | Select-Object -First 1).FullName -IdentityName $env:MSIX_IDENTITY_NAME -Publisher $env:MSIX_PUBLISHER
       - uses: actions/upload-artifact@v4
         with:
           name: Plainly-msix

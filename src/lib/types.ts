@@ -139,6 +139,9 @@ export interface AppInfo {
   engine_found: boolean;
   /** This build can update itself (it carries the update key). */
   updates: boolean;
+  /** Installed from the Microsoft Store: the Store updates it. */
+  packaged: boolean;
+  license: License;
   model_loaded: boolean;
   downloading: string | null;
   paused: boolean;
@@ -146,6 +149,9 @@ export interface AppInfo {
   hotkey: "active" | "starting" | "taken";
   default_prompts: { simpler: string; plain: string; clearer: string };
 }
+
+/** The Store licence; always "full" for a GitHub install. */
+export type License = { kind: "full" } | { kind: "trial"; days_left: number } | { kind: "trial_ended" };
 
 export type SelectionKind = "empty" | "word" | "phrase" | "passage";
 

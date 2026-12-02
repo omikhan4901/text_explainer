@@ -3,6 +3,7 @@
 mod clipboard;
 mod hook;
 mod input;
+mod package;
 mod speech;
 mod system;
 mod uia;
@@ -13,6 +14,9 @@ use std::time::Duration;
 
 pub use clipboard::{DoubleCopyWatcher, set_text as set_clipboard_text};
 pub use hook::ClickOutsideWatcher;
+pub use package::{
+    is_packaged, set_startup_task, started_by_startup_task, startup_task_enabled, store_license,
+};
 pub use speech::speak;
 pub use system::{foreground_process_name, kill_with_app, memory, process_memory};
 pub use window::{

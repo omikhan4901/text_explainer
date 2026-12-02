@@ -278,6 +278,18 @@ export const en = {
     failed: "The update didn't install. Your version still works; it will be offered again later.",
     close: "Close",
   },
+  store: {
+    // The Store page opens in the browser, which offers to open it in the Store app.
+    url: "https://apps.microsoft.com/detail/9N1P3KNVDLTB",
+    updates: "Plainly updates through the Microsoft Store.",
+    trialLeft: (days: number) => (days === 1 ? "Free trial: 1 day left." : `Free trial: ${days} days left.`),
+    buy: "Buy in the Microsoft Store",
+    endedTitle: "Your free week is over",
+    endedBody: "Buy Plainly once in the Microsoft Store to keep reading with it. Updates are included. Your words and settings are kept.",
+    bought: "I've bought it",
+    checking: "Checking…",
+    notYet: "The Store doesn't show a purchase yet. It can take a minute after buying.",
+  },
   whatsNew: {
     title: "What's new",
     open: "What's new",

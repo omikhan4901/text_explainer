@@ -42,7 +42,10 @@ fn allowed_in_foreground(app: &AppHandle) -> bool {
 /// The hotkey was pressed.
 pub fn on_hotkey(app: &AppHandle) {
     let state = app.state::<AppState>();
-    if state.paused.load(Ordering::SeqCst) || !allowed_in_foreground(app) {
+    if state.paused.load(Ordering::SeqCst)
+        || !allowed_in_foreground(app)
+        || crate::store::blocked_by_trial(app)
+    {
         return;
     }
     let allow_clipboard = state.settings().clipboard_fallback;
@@ -80,6 +83,7 @@ pub fn on_double_copy(app: &AppHandle, text: String) {
     if state.paused.load(Ordering::SeqCst)
         || !state.settings().double_copy
         || !allowed_in_foreground(app)
+        || crate::store::blocked_by_trial(app)
     {
         return;
     }
