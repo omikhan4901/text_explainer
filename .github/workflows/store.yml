@@ -1,0 +1,51 @@
+name: Store package (MSIX)
+
+# Builds Plainly as an MSIX for the Microsoft Store (docs/STORE_PLAN.md), smoke-tests a
+# test-signed copy (install, start through the package, wait for "Plainly started"), and
+# uploads the unsigned package as an artifact for Partner Center (the Store signs it).
+# Manual only: it never runs on push, so the latest-build download doesn't depend on it.
+# No update key: the Store updates the app, so the built-in updater stays off.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  msix:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - run: python scripts/fetch-llama.py
+      - run: python scripts/build-dictionary.py
+      - name: Version this build
+        shell: pwsh
+        run: |
+          $conf = Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $base = $conf.version.Split(".")
+          $version = "$($base[0]).$($base[1]).$env:GITHUB_RUN_NUMBER"
+          @{ version = $version } | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/build.conf.json"
+          "VERSION=$version" >> $env:GITHUB_ENV
+          Write-Host "Version $version"
+      - run: npx tauri build --ci --no-bundle --config "${{ runner.temp }}/build.conf.json"
+      - name: Build the MSIX
+        shell: pwsh
+        run: ./scripts/build-msix.ps1 -Version $env:VERSION
+      - name: Smoke test (test-sign, install, start)
+        shell: pwsh
+        timeout-minutes: 5
+        run: ./scripts/smoke-msix.ps1 -Package (Get-ChildItem target/msix/*.msix | Select-Object -First 1).FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Plainly-msix
+          path: target/msix/*.msix
+          if-no-files-found: error
