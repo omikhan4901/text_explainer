@@ -15,7 +15,7 @@ const geistMono = localFont({ src: "./fonts/geist-mono.woff2", variable: "--font
 const SITE = "https://plainly.omikhan.com";
 const TITLE = "Plainly: hard text in plain words, on Windows";
 const DESCRIPTION =
-  "Select hard text in any Windows app and read it in plain words, right next to it. A local AI explains and translates it on your own computer. Free preview.";
+  "Select hard text in any Windows app and read it in plain words, right next to it. A local AI explains and translates it on your own computer. Free, or $4.99 in the Microsoft Store.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

@@ -11,7 +11,7 @@ For contracts, papers, letters and any word you don't know, in every app, not on
 
 ### [Download for Windows](https://github.com/omikhan4901/text_explainer/releases/download/latest-build/Plainly-x64-setup.exe)
 
-<sub>Free preview · Windows 10 and 11, 64-bit · [all builds](https://github.com/omikhan4901/text_explainer/releases) · [plainly.omikhan.com](https://plainly.omikhan.com)</sub>
+<sub>Free · Windows 10 and 11, 64-bit · [Microsoft Store](https://apps.microsoft.com/detail/9N1P3KNVDLTB) $4.99 · [all builds](https://github.com/omikhan4901/text_explainer/releases) · [plainly.omikhan.com](https://plainly.omikhan.com)</sub>
 
 <br>
 
@@ -173,9 +173,9 @@ The plan is in [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md), pro
 
 ## Status
 
-A free preview for Windows. Every feature above is built and tested; the first test on a
-real Windows desktop and the first numbered release are next. The interface is in English,
-with every string ready for Bangla. macOS and Linux come later.
+Free here, and $4.99 in the Microsoft Store (a 7-day free trial, every update included; the
+same app, installed and updated by the Store). Every feature above is built and tested. The
+interface is in English, with every string ready for Bangla. macOS and Linux come later.
 
 ## License
 

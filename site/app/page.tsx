@@ -14,10 +14,14 @@ import { Reveal } from "./reveal";
 
 const DOWNLOAD = "https://github.com/omikhan4901/text_explainer/releases/download/latest-build/Plainly-x64-setup.exe";
 const REPO = "https://github.com/omikhan4901/text_explainer";
+const STORE = "https://apps.microsoft.com/detail/9N1P3KNVDLTB";
 
 // Every answer is something the README says is built today.
 const FAQ: [string, string][] = [
-  ["Is Plainly free?", "Yes. It's a free preview for Windows 10 and 11, and its source code is open under the MIT licence."],
+  [
+    "Is Plainly free?",
+    "The download here is free, and its source code is open under the MIT licence. Plainly is also in the Microsoft Store for $4.99, with a 7-day free trial and every update included: the same app, installed and kept up to date by the Store.",
+  ],
   [
     "Does my text leave my computer?",
     "Not for the AI or the dictionary: both run on your own computer. The web tabs (Google, Bing, Wikipedia and others) are like visiting those sites and load only when you open them. Offline only turns them all off.",
@@ -193,7 +197,13 @@ export default function Home() {
             <h2 className="mt-8 text-5xl leading-[1.02] font-semibold tracking-[-0.035em] md:text-6xl">
               Read anything, <span className="mark sweep">plainly.</span>
             </h2>
-            <p className="mt-6 text-[18px] text-muted">Free preview for Windows 10 and 11.</p>
+            <p className="mt-6 text-[18px] text-muted">
+              Free for Windows 10 and 11. Also in the{" "}
+              <a href={STORE} className="underline underline-offset-4 hover:text-text">
+                Microsoft Store
+              </a>{" "}
+              for $4.99.
+            </p>
             <div className="mt-9 flex justify-center">
               <DownloadButton />
             </div>
