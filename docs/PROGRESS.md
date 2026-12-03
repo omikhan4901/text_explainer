@@ -150,19 +150,24 @@ by security, database and AI engineers before it reaches `main`:
       $4.99 once with a 7-day trial; startup task, licence check and trial screen
       (`docs/GUIDE.md`, "The Microsoft Store version"). Not verified in a real Store
       install yet (the trial can only be seen once the app is live).
+- [ ] Store submission (3 December 2026): every Partner Center section is Complete (package
+      Plainly-0.1.4-x64.msix from the "Store package (MSIX)" run 46995136686, listing,
+      runFullTrust reason, notes for testers). Publishing is held until the owner presses
+      Publish now. Waiting on: Microsoft validating the payout and tax profiles (W-8BEN,
+      US–Bangladesh treaty Article 12(2), 10%; up to 48 hours), then the owner presses
+      Submit for certification. When it goes live: push the commit that adds the Store
+      price to the website and README (its link is dead until then).
 - [ ] Not verified on Windows yet: the Look up box's focus and placement, app rules on
       real apps, the Windows voice, export through the save dialog
 
 Decisions that belong to the owner (not built until decided):
 
-- Price and how to take payments (one-time licence or yearly; a merchant of record such
-  as Paddle or Lemon Squeezy handles tax). Costs money and has legal terms.
+- Price: decided 3 December 2026, $4.99 once in the Microsoft Store (Microsoft handles
+  payment and tax), free on GitHub.
 - Code signing: unsigned installers get a SmartScreen warning, which hurts sales. A
   certificate costs money every year. Planned way out (3 December 2026): the Microsoft
-  Store is free to join and signs MSIX packages itself (`docs/STORE_PLAN.md`). Next:
-  the owner signs up in Partner Center and reserves the name. Step 1 is done: the manual
-  "Store package (MSIX)" workflow builds a 35.5 MB package that installs and starts with its
-  engine and dictionary (3 December 2026). Next is step 2, packaged mode in the app.
+  Store is free to join and signs MSIX packages itself (`docs/STORE_PLAN.md`); the
+  submission is in progress (above). The GitHub installer stays unsigned.
 - A product website (GitHub Pages is free) and where the download lives.
 
 ## Numbers (for the marketing kit; measured, not estimated)
