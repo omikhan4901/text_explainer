@@ -115,6 +115,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     }
 
     popup::prepare(&handle);
+    lookup::prepare(&handle);
     if let Err(e) = hotkey::apply(&handle, &settings.hotkey) {
         tracing::warn!("couldn't register {}: {e}", settings.hotkey);
     }
@@ -364,10 +365,20 @@ pub fn run() {
             commands::check_updates,
         ])
         .on_window_event(|window, event| match event {
-            // Closing the main window keeps the app running in the tray.
-            WindowEvent::CloseRequested { api, .. } if window.label() == "main" => {
+            // Closing a window only hides it: the app keeps running in the tray, and the card
+            // and the Look up box are made once at start, so a closed (destroyed) one would
+            // never open again (Alt+F4 on the Look up box did that).
+            WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
-                let _ = window.hide();
+                match window.label() {
+                    lookup::LABEL => {
+                        lookup::hide(window.app_handle());
+                    }
+                    popup::LABEL => popup::close(window.app_handle()),
+                    _ => {
+                        let _ = window.hide();
+                    }
+                }
             }
             // Clicking elsewhere hides the Look up box.
             WindowEvent::Focused(false) if window.label() == lookup::LABEL => {

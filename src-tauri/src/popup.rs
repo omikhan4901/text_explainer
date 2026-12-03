@@ -31,6 +31,8 @@ pub const INITIAL_SIZE: (f64, f64) = (CARD_WIDTH + 2.0 * MARGIN, INITIAL_HEIGHT 
 pub const MAX_CARD_HEIGHT: f64 = 560.0;
 const GAP: f64 = 4.0;
 pub const ESCAPE: &str = "Escape";
+/// The card's window (`tauri.conf.json`).
+pub const LABEL: &str = "popup";
 /// The card's web view (one, reused by every web tab).
 const WEB_LABEL: &str = "popup-web";
 /// Phones' pages fit a card-sized view; desktop pages scroll sideways in one.
@@ -101,11 +103,11 @@ pub enum AiTask {
 }
 
 pub fn emit(app: &AppHandle, event: PopupEvent) {
-    let _ = app.emit_to("popup", "te://popup", event);
+    let _ = app.emit_to(LABEL, "te://popup", event);
 }
 
 fn hwnd(app: &AppHandle) -> Option<isize> {
-    let window = app.get_webview_window("popup")?;
+    let window = app.get_webview_window(LABEL)?;
     window.hwnd().ok().map(|h| h.0 as isize)
 }
 
@@ -215,7 +217,7 @@ pub enum Drag {
 /// (the card is the active window by now, see `focus_card`), and `size_move` hears how
 /// it went.
 pub fn drag(app: &AppHandle, kind: Drag) {
-    let Some(window) = app.get_window("popup") else {
+    let Some(window) = app.get_window(LABEL) else {
         return;
     };
     let result = match kind {
@@ -431,7 +433,7 @@ pub fn web_show(
         view.show().map_err(|e| e.to_string())?;
     } else {
         let window = app
-            .get_window("popup")
+            .get_window(LABEL)
             .ok_or("The card's window is missing.")?;
         let opener = app.clone();
         let mut builder = WebviewBuilder::new(WEB_LABEL, WebviewUrl::External(url.clone()))

@@ -92,7 +92,13 @@ again it hides the box). It opens centred in the upper third of the monitor with
 (`te_win::place_lookup`) and closes any open card first, which also frees Esc.
 
 Unlike the card, the box **takes focus**: it has a text field. Esc (handled in the page)
-or losing focus (`WindowEvent::Focused(false)` in `lib.rs`) hides it. Enter calls
+or losing focus (`WindowEvent::Focused(false)` in `lib.rs`) hides it. So does any request to
+close it (Alt+F4): `lib.rs` turns `CloseRequested` on every window into hiding, because the
+card and the box are made once at start and a destroyed one would never open again. Tauri
+keeps the caption style on a window without decorations and hides it only when the window
+is resizable, so the fixed-size box showed Windows' own title bar: `lookup::prepare` calls
+`te_win::remove_frame` at start, which takes the style off, keeps it off, and stops Windows
+painting an old-style title strip on the box's transparent edge when it becomes active. Enter calls
 `look_up`: the text is collapsed and capped like any query (`sources::query_text`,
 `MAX_QUERY_CHARS`), empty text is refused, the box hides, and `trigger::start` opens the
 card with the box's top edge as its anchor, so the card appears where the box was. The

@@ -269,8 +269,12 @@ test("settings: the Look up box gets its own shortcut, never the main one", asyn
   await page.keyboard.press("Control+Alt+KeyL");
   await expect(page.getByRole("button", { name: "Change Look up shortcut" })).toBeVisible();
   await expect(page.getByRole("main").getByText("L", { exact: true })).toBeVisible();
+  // Turning it off is offered while changing it, so the row lines up with the one above.
+  await expect(page.getByRole("button", { name: "Turn off" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Change Look up shortcut" }).click();
   await page.getByRole("button", { name: "Turn off" }).click();
   await expect(page.getByRole("button", { name: "Set Look up shortcut" })).toBeVisible();
+  await expect(page.getByText("Press the new shortcut…")).toHaveCount(0);
 });
 
 test("settings: apps the card doesn't open in", async ({ page }) => {

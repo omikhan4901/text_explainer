@@ -20,8 +20,8 @@ pub use package::{
 pub use speech::speak;
 pub use system::{foreground_process_name, kill_with_app, memory, process_memory};
 pub use window::{
-    cursor_position, hide_window, prepare_popup_window, set_popup_focus, show_window_at,
-    watch_size_move, work_area_at,
+    cursor_position, hide_window, prepare_popup_window, remove_frame, set_popup_focus,
+    show_window_at, watch_size_move, work_area_at,
 };
 
 use crate::{Error, Method, Selection};

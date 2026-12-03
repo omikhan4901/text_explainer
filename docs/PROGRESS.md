@@ -157,7 +157,11 @@ by security, database and AI engineers before it reaches `main`:
       US–Bangladesh treaty Article 12(2), 10%; up to 48 hours), then the owner presses
       Submit for certification. When it goes live: push the commit that adds the Store
       price to the website and README (its link is dead until then).
-- [ ] Not verified on Windows yet: the Look up box's focus and placement, app rules on
+- [x] Look up box on Windows (3 December 2026): it had Windows' own title bar, and closing
+      it (its X or Alt+F4) destroyed it, so its shortcut did nothing until a restart. Both
+      fixed and checked on screen; placement is right
+- [ ] Not verified on Windows yet: the Look up box's keyboard focus with a real keyboard
+      (in an automated test, typing sometimes stayed in the app behind it), app rules on
       real apps, the Windows voice, export through the save dialog
 
 Decisions that belong to the owner (not built until decided):

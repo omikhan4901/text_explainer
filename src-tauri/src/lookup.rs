@@ -15,6 +15,20 @@ const WIDTH: f64 = 560.0;
 const HEIGHT: f64 = 96.0;
 const MARGIN: f64 = 12.0;
 
+/// At start, on the main thread: the box has no frame (`te_win::remove_frame`).
+pub fn prepare(app: &AppHandle) {
+    let Some(raw) = app
+        .get_webview_window(LABEL)
+        .and_then(|w| w.hwnd().ok())
+        .map(|h| h.0 as isize)
+    else {
+        return;
+    };
+    if let Err(e) = te_win::remove_frame(raw) {
+        tracing::warn!("couldn't take the frame off the Look up box: {e}");
+    }
+}
+
 /// Shows the box, empty and focused, in the upper third of the monitor with the mouse.
 /// False when the window is missing. After a Store trial has ended it opens the main
 /// window instead (the tray's "Look up…" too).

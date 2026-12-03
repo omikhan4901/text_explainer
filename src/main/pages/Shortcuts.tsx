@@ -91,15 +91,25 @@ export function ShortcutsPage() {
           <Field label={t.lookupHotkey} hint={hintFor("lookup_hotkey", t.lookupHotkeyHint)}>
             <div className="flex items-center gap-3">
               {recording === "lookup_hotkey" ? pressing : lookup ? <Kbd keys={lookup} /> : <span className="text-[13px] text-muted">{strings.common.off}</span>}
-              {lookup && recording !== "lookup_hotkey" && (
-                <Button size="sm" variant="ghost" onClick={() => void update({ lookup_hotkey: "" })}>
-                  {t.turnOff}
-                </Button>
-              )}
               {recording === "lookup_hotkey" ? (
-                <Button size="sm" onClick={() => setRecording(null)}>
-                  {strings.common.cancel}
-                </Button>
+                <>
+                  {/* Turning it off is part of changing it, so the row lines up with the one above. */}
+                  {lookup && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setRecording(null);
+                        void update({ lookup_hotkey: "" });
+                      }}
+                    >
+                      {t.turnOff}
+                    </Button>
+                  )}
+                  <Button size="sm" onClick={() => setRecording(null)}>
+                    {strings.common.cancel}
+                  </Button>
+                </>
               ) : (
                 <Button size="sm" aria-label={lookup ? t.changeLookup : t.setLookup} onClick={() => setRecording("lookup_hotkey")}>
                   {lookup ? t.change : t.set}

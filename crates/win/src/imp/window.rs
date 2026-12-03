@@ -11,11 +11,13 @@ use windows::Win32::Graphics::Gdi::{
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GWL_EXSTYLE, GetCursorPos, GetWindowLongPtrW, GetWindowRect, HWND_TOPMOST, SW_HIDE,
-    SWP_NOACTIVATE, SWP_SHOWWINDOW, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos,
-    ShowWindow, WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE, WM_SIZING, WMSZ_BOTTOMLEFT, WMSZ_LEFT, WMSZ_TOP,
-    WMSZ_TOPLEFT, WMSZ_TOPRIGHT, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
-    WS_EX_TOPMOST,
+    GWL_EXSTYLE, GWL_STYLE, GetCursorPos, GetWindowLongPtrW, GetWindowRect, HWND_TOPMOST,
+    STYLESTRUCT, SW_HIDE, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+    SWP_SHOWWINDOW, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow,
+    WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE, WM_NCACTIVATE, WM_SIZING, WM_STYLECHANGING, WMSZ_BOTTOMLEFT,
+    WMSZ_LEFT, WMSZ_TOP, WMSZ_TOPLEFT, WMSZ_TOPRIGHT, WS_CAPTION, WS_EX_APPWINDOW,
+    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU,
+    WS_THICKFRAME,
 };
 
 use crate::{Error, Rect, SizeMove};
@@ -36,6 +38,65 @@ pub fn prepare_popup_window(raw: isize) -> Result<(), Error> {
         SetWindowLongPtrW(h, GWL_EXSTYLE, new);
     }
     Ok(())
+}
+
+/// Title bar, border and their buttons: what `remove_frame` keeps off a window.
+const FRAME: u32 =
+    WS_CAPTION.0 | WS_SYSMENU.0 | WS_MINIMIZEBOX.0 | WS_MAXIMIZEBOX.0 | WS_THICKFRAME.0;
+
+/// Takes the title bar and border off a window for good. Tauri keeps the caption style on a
+/// window without decorations and hides it itself, which works only for resizable windows:
+/// the fixed-size Look up box showed Windows' own title bar, with a close button that
+/// destroyed it. Without the style, Windows still painted an old-style title strip on the
+/// box's transparent top edge each time it became active, so this also tells it not to
+/// paint there, and keeps the style from coming back. Call once, on the window's thread.
+pub fn remove_frame(raw: isize) -> Result<(), Error> {
+    let h = hwnd(raw);
+    // SAFETY: `raw` is a live window created by this thread; the procedure lives forever.
+    if !unsafe { SetWindowSubclass(h, Some(frameless_proc), 2, 0) }.as_bool() {
+        return Err(Error::Os("couldn't watch the window's frame".into()));
+    }
+    // SAFETY: see `prepare_popup_window`.
+    unsafe {
+        let style = GetWindowLongPtrW(h, GWL_STYLE);
+        SetWindowLongPtrW(h, GWL_STYLE, style & !(FRAME as isize));
+        // Windows recomputes the frame only when told to.
+        SetWindowPos(
+            h,
+            None,
+            0,
+            0,
+            0,
+            0,
+            SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+        )
+    }
+    .map_err(|e| Error::Os(e.message()))
+}
+
+unsafe extern "system" fn frameless_proc(
+    h: HWND,
+    msg: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+    _id: usize,
+    _data: usize,
+) -> LRESULT {
+    match msg {
+        // An lparam of -1 tells Windows not to repaint the title area on (de)activation;
+        // everything else about activation still happens.
+        // SAFETY: passes the message on to the window's own procedure.
+        WM_NCACTIVATE => unsafe { DefSubclassProc(h, msg, wparam, LPARAM(-1)) },
+        WM_STYLECHANGING if wparam.0 as i32 == GWL_STYLE.0 => {
+            // SAFETY: for WM_STYLECHANGING, lparam points to the proposed styles.
+            let styles = unsafe { &mut *(lparam.0 as *mut STYLESTRUCT) };
+            styles.styleNew &= !FRAME;
+            // SAFETY: as above.
+            unsafe { DefSubclassProc(h, msg, wparam, lparam) }
+        }
+        // SAFETY: as above.
+        _ => unsafe { DefSubclassProc(h, msg, wparam, lparam) },
+    }
 }
 
 /// Lets the card take keyboard focus (`focus`: the person opened something to type in, such

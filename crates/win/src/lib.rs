@@ -92,8 +92,9 @@ impl License {
 pub use imp::{
     ClickOutsideWatcher, DoubleCopyWatcher, capture_selection, cursor_position,
     foreground_process_name, hide_window, is_packaged, kill_with_app, memory, prepare_popup_window,
-    process_memory, set_clipboard_text, set_popup_focus, set_startup_task, show_window_at, speak,
-    started_by_startup_task, startup_task_enabled, store_license, watch_size_move, work_area_at,
+    process_memory, remove_frame, set_clipboard_text, set_popup_focus, set_startup_task,
+    show_window_at, speak, started_by_startup_task, startup_task_enabled, store_license,
+    watch_size_move, work_area_at,
 };
 
 #[cfg(not(windows))]
@@ -110,6 +111,9 @@ mod stub {
         None
     }
     pub fn prepare_popup_window(_hwnd: isize) -> Result<(), Error> {
+        Err(Error::Unsupported)
+    }
+    pub fn remove_frame(_hwnd: isize) -> Result<(), Error> {
         Err(Error::Unsupported)
     }
     pub fn set_popup_focus(_hwnd: isize, _focus: bool) -> Result<(), Error> {

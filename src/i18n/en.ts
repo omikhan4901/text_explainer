@@ -300,6 +300,13 @@ export const en = {
     // the main window, to people who had the app before. Only list what is built.
     entries: [
       {
+        id: "2026-12-03b",
+        items: [
+          "The Look up box no longer shows a Windows title bar, and closing it no longer turns its shortcut off until a restart.",
+          "Shortcuts: Turn off for the Look up box is now under Change.",
+        ],
+      },
+      {
         id: "2026-12-03",
         items: [
           "After an update, Plainly now tells you what changed. You can read it again on the About page.",
