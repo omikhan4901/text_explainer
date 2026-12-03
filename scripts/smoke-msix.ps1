@@ -4,11 +4,15 @@
 # dictionary found. Reports where the app's log and settings land inside a package, which
 # the plan needs to know. Runs as admin on the Windows CI job after build-msix.ps1; the
 # package it was given stays unsigned. Cleans up the package and the certificate.
+# -KeepSignedCopy <folder> also keeps the test-signed package and the certificate's public
+# half there, for installing on a real PC (scripts/install-test-msix.ps1,
+# docs/testing/store.md). The private key never leaves this machine and is deleted.
 #   ./scripts/smoke-msix.ps1 -Package target/msix/Plainly-0.1.42-x64.msix
 param(
   [Parameter(Mandatory)][string]$Package,
   [string]$IdentityName = "Plainly.Test",
-  [string]$Publisher = "CN=PlainlyTest"
+  [string]$Publisher = "CN=PlainlyTest",
+  [string]$KeepSignedCopy
 )
 $ErrorActionPreference = "Stop"
 
@@ -56,6 +60,12 @@ try {
   & $signtool sign /fd SHA256 /f $pfx /p $password $testPackage
   if ($LASTEXITCODE -ne 0) { throw "signtool failed with $LASTEXITCODE" }
   Remove-Item $pfx
+  if ($KeepSignedCopy) {
+    New-Item -ItemType Directory -Force $KeepSignedCopy | Out-Null
+    $base = [IO.Path]::GetFileNameWithoutExtension($Package)
+    Copy-Item $testPackage (Join-Path $KeepSignedCopy "$base-test.msix")
+    Copy-Item $cer (Join-Path $KeepSignedCopy "Plainly-test.cer")
+  }
 
   Add-AppxPackage $testPackage
   $pkg = Get-AppxPackage -Name $IdentityName

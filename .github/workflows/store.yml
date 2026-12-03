@@ -2,7 +2,8 @@ name: Store package (MSIX)
 
 # Builds Plainly as an MSIX for the Microsoft Store (docs/STORE_PLAN.md), smoke-tests a
 # test-signed copy (install, start through the package, wait for "Plainly started"), and
-# uploads the unsigned package as an artifact for Partner Center (the Store signs it).
+# uploads the unsigned package as an artifact for Partner Center (the Store signs it), plus
+# the test-signed copy for installing on a real PC (docs/testing/store.md).
 # Manual only: it never runs on push, so the latest-build download doesn't depend on it.
 # No update key: the Store updates the app, so the built-in updater stays off.
 
@@ -51,9 +52,19 @@ jobs:
       - name: Smoke test (test-sign, install, start)
         shell: pwsh
         timeout-minutes: 5
-        run: ./scripts/smoke-msix.ps1 -Package (Get-ChildItem target/msix/*.msix | Select-Object -First 1).FullName -IdentityName $env:MSIX_IDENTITY_NAME -Publisher $env:MSIX_PUBLISHER
+        run: ./scripts/smoke-msix.ps1 -Package (Get-ChildItem target/msix/*.msix | Select-Object -First 1).FullName -IdentityName $env:MSIX_IDENTITY_NAME -Publisher $env:MSIX_PUBLISHER -KeepSignedCopy "$env:RUNNER_TEMP/msix-test"
       - uses: actions/upload-artifact@v4
         with:
           name: Plainly-msix
           path: target/msix/*.msix
+          if-no-files-found: error
+      # For a real-PC test before submitting (docs/testing/store.md): the test-signed copy,
+      # the certificate to trust it, and the script that installs both.
+      - name: Add the install script to the test copy
+        shell: pwsh
+        run: Copy-Item scripts/install-test-msix.ps1 "$env:RUNNER_TEMP/msix-test/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Plainly-msix-test
+          path: ${{ runner.temp }}/msix-test/
           if-no-files-found: error
